@@ -4,10 +4,10 @@ A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief.
 
 ## Features
 
-- Ticket dashboard with open, in-progress, resolved, and total counts
-- Search by ticket subject or customer, plus status filtering
-- Create tickets and update their status
-- Expandable FAQ answers
+- Contact-centre ticket intake with customer and priority fields
+- Issue tracker with status, assignee, comments, result notes, and chronological activity history
+- Search by issue, customer, or assignee, plus status filtering
+- FAQ knowledge base with add, edit, and delete controls
 - Spring Boot REST API backed by PostgreSQL
 - Browser demo mode with local storage when the Java API is not running
 - Responsive layout for desktop and mobile screens
@@ -32,17 +32,21 @@ Requirements: Java 17+, Maven, and PostgreSQL.
 
 3. Open `http://localhost:8080`. Spring serves the frontend and API from the same origin.
 
-The API endpoints are `GET /api/tickets`, `POST /api/tickets`, and `PATCH /api/tickets/{id}/status`.
+The API endpoints are:
+
+- `GET /api/tickets`, `POST /api/tickets`
+- `PATCH /api/tickets/{id}/status`, `PATCH /api/tickets/{id}/assignee`
+- `GET /api/tickets/{id}/activities`, `POST /api/tickets/{id}/activities`
+- `GET /api/faqs`, `POST /api/faqs`, `PUT /api/faqs/{id}`, `DELETE /api/faqs/{id}`
+
+Each issue activity entry stores its type (`Created`, `Status`, `Assignment`, `Comment`, or `Result`), message, issue ID, and timestamp. Use a `Result` entry to document the outcome of completed work for an issue tracking system.
 
 ## Database shape
 
-Spring Data JPA creates/updates the `tickets` table on startup. Its fields are `id`, `customer`, `email`, `subject`, `description`, `category`, `priority`, `status`, and `created_at` (mapped from `createdAt`).
+Spring Data JPA creates/updates the `tickets`, `ticket_activities`, and `faq_articles` tables on startup. A few starter FAQ articles are inserted when the FAQ table is empty. Ticket records have customer, assignee, category, priority, status, and description fields; activity records keep the issue log; FAQ articles are stored in PostgreSQL and can be managed from the dashboard.
 
-## Next improvements
+## Scope and access
 
-- Add ticket detail view, comments, and issue tracking history
-- Add agent sign-in and role-based access
-- Add pagination and database-level search
-- Add automated service and controller tests
+The project now includes the issue result log and FAQ management flows described in the internship brief. It is still a portfolio starter: it has no sign-in or role-based access, so do not put real customer information in it. The public GitHub repository exposes its source and sample data to anyone.
 
-This is a starter project. Demo tickets are sample data; the app does not include real customer records.
+When the API is unavailable, the browser demo stores sample tickets, FAQ articles, and issue activity in local storage.

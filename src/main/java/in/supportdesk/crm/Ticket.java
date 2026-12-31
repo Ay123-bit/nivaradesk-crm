@@ -14,6 +14,7 @@ public class Ticket {
     @Column(nullable = false) public String category;
     @Column(nullable = false) public String priority;
     @Column(nullable = false) public String status;
+    public String assignee;
     @Column(nullable = false) public LocalDateTime createdAt;
 
     protected Ticket() {}
