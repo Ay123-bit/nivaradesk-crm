@@ -3,4 +3,5 @@ node_modules/
 .idea/
 *.iml
 .env
+gemini.env
 .mvn/wrapper/dists/

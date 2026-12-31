@@ -9,7 +9,7 @@ A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief.
 - Issue tracker with status, assignee, comments, result notes, and chronological activity history
 - Search by issue, customer, or assignee, plus status filtering
 - FAQ knowledge base with add, edit, and delete controls
-- TypeScript FAQ assistant using retrieval-augmented generation: it retrieves up to three matching FAQ records, includes those sources in the response, and can generate a concise grounded answer through OpenAI when configured
+- TypeScript FAQ assistant using retrieval-augmented generation: it retrieves up to three matching FAQ records, includes those sources in the response, and can generate a concise grounded answer through Gemini when configured
 - Bug-fix module with severity, environment, reproduction steps, expected/actual behavior, assignee, fix notes, verification, and activity history
 - Spring Boot REST API backed by PostgreSQL
 - Customer profiles deduplicated by case-insensitive email and linked to tickets
@@ -33,7 +33,7 @@ The Compose password `supportdesk_dev_only` is for local development only. Chang
 
 Compose selects the `dev` Spring profile and leaves API authentication open for local development. Outside that profile, set `APP_USERNAME` and an `APP_PASSWORD` of at least 12 characters; API routes then require HTTP Basic authentication. Put the app behind HTTPS before using credentials outside localhost.
 
-To enable generated RAG answers, set `OPENAI_API_KEY` on the app service. The assistant sends only the customer question and the top matching FAQ entries to the OpenAI chat completions API (`gpt-4o-mini`). Without this key, it returns the best matching FAQ answer and its source, so local retrieval remains usable. The API key is optional and must be supplied as a deployment secret; do not commit it to this repository.
+To enable generated RAG answers, add your Google AI Studio key to `gemini.env` as `GEMINI_API_KEY=...`. Docker Compose passes this local-only file to the app; `.gitignore` excludes it from Git. The assistant sends the customer question and top matching FAQ entries to Gemini (`gemini-3.8-flash`) using Google's `generateContent` API. Without the key, it returns the best matching FAQ answer and its source, so local retrieval remains usable. Never commit or share the key.
 
 To use an existing local PostgreSQL server instead, set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD`, then run `mvn spring-boot:run` with Java 17+ and Maven installed.
 

@@ -17,6 +17,8 @@ services:
 
   app:
     build: .
+    env_file:
+      - gemini.env
     environment:
       SPRING_PROFILES_ACTIVE: dev
       DATABASE_URL: jdbc:postgresql://db:5432/supportdesk

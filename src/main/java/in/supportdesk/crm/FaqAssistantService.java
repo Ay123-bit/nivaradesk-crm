@@ -14,12 +14,16 @@ public class FaqAssistantService {
     private static final Pattern WORDS = Pattern.compile("[^\\p{L}\\p{N}]+");
     private final FaqRepository faqs;
     private final String apiKey;
+    private final String model;
     private final RestClient client;
 
-    public FaqAssistantService(FaqRepository faqs, @Value("${OPENAI_API_KEY:}") String apiKey) {
+    public FaqAssistantService(FaqRepository faqs,
+                               @Value("${GEMINI_API_KEY:}") String apiKey,
+                               @Value("${GEMINI_MODEL:gemini-3.8-flash}") String model) {
         this.faqs = faqs;
         this.apiKey = apiKey == null ? "" : apiKey.trim();
-        this.client = RestClient.builder().baseUrl("https://api.openai.com/v1").build();
+        this.model = model;
+        this.client = RestClient.builder().baseUrl("https://generativelanguage.googleapis.com/v1beta").build();
     }
 
     public Answer answer(String question) {
@@ -29,21 +33,18 @@ public class FaqAssistantService {
 
         String context = retrieved.stream().map(f -> "[FAQ " + f.id + "] " + f.question + "\n" + f.answer).reduce((a, b) -> a + "\n\n" + b).orElse("");
         Map<String, Object> request = Map.of(
-            "model", "gpt-4o-mini",
-            "temperature", 0.1,
-            "messages", List.of(
-                Map.of("role", "system", "content", "You are a contact-centre FAQ assistant. Answer only from the supplied FAQ context. If it does not contain the answer, say so and direct the customer to support. Do not invent policies. Be concise."),
-                Map.of("role", "user", "content", "FAQ context:\n" + context + "\n\nCustomer question: " + question)
-            )
+            "systemInstruction", Map.of("parts", List.of(Map.of("text", "You are a contact-centre FAQ assistant. Answer only from the supplied FAQ context. If it does not contain the answer, say so and direct the customer to support. Do not invent policies. Be concise."))),
+            "contents", List.of(Map.of("role", "user", "parts", List.of(Map.of("text", "FAQ context:\n" + context + "\n\nCustomer question: " + question)))),
+            "generationConfig", Map.of("temperature", 0.1, "maxOutputTokens", 512)
         );
         try {
-            @SuppressWarnings("unchecked") Map<String, Object> response = client.post().uri("/chat/completions")
-                .contentType(MediaType.APPLICATION_JSON).headers(h -> h.setBearerAuth(apiKey)).body(request)
+            @SuppressWarnings("unchecked") Map<String, Object> response = client.post().uri("/models/{model}:generateContent", model)
+                .contentType(MediaType.APPLICATION_JSON).header("x-goog-api-key", apiKey).body(request)
                 .retrieve().body(Map.class);
             String generated = extractContent(response);
             return new Answer(generated, citations(retrieved), true);
         } catch (RestClientException ex) {
-            throw new IllegalStateException("The FAQ assistant could not reach the configured AI provider.", ex);
+            throw new IllegalStateException("The FAQ assistant could not reach the configured Gemini API.", ex);
         }
     }
 
@@ -79,11 +80,14 @@ public class FaqAssistantService {
     }
 
     private String extractContent(Map<String, Object> response) {
-        if (response == null || !(response.get("choices") instanceof List<?> choices) || choices.isEmpty()) throw new IllegalStateException("AI provider returned no answer.");
-        Object message = ((Map<?, ?>) choices.get(0)).get("message");
-        Object content = message instanceof Map<?, ?> map ? map.get("content") : null;
-        if (!(content instanceof String text) || text.isBlank()) throw new IllegalStateException("AI provider returned an empty answer.");
-        return text.trim();
+        if (response == null || !(response.get("candidates") instanceof List<?> candidates) || candidates.isEmpty()) throw new IllegalStateException("Gemini returned no answer.");
+        Object content = ((Map<?, ?>) candidates.get(0)).get("content");
+        Object parts = content instanceof Map<?, ?> map ? map.get("parts") : null;
+        if (!(parts instanceof List<?> list)) throw new IllegalStateException("Gemini returned no answer text.");
+        String answer = list.stream().filter(Map.class::isInstance).map(Map.class::cast).map(part -> part.get("text"))
+            .filter(String.class::isInstance).map(String.class::cast).reduce("", (a, b) -> a.isEmpty() ? b : a + "\n" + b).trim();
+        if (answer.isBlank()) throw new IllegalStateException("Gemini returned an empty answer.");
+        return answer;
     }
 
     public record Citation(Long id, String question) {}
