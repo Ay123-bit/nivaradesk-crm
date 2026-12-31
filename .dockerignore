@@ -3,4 +3,5 @@
 .dockerignore
 .env
 target
+node_modules
 README.md

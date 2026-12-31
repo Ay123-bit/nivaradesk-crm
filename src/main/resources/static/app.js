@@ -19,6 +19,7 @@ const storage = {tickets:'supportdesk-demo-tickets',customers:'supportdesk-demo-
 let authorizationHeader = null;
 class AuthenticationRequired extends Error {}
 async function apiFetch(url,options={}){const headers=new Headers(options.headers||{});if(authorizationHeader)headers.set('Authorization',authorizationHeader);const response=await fetch(url,{...options,headers});if(response.status===401){if(!authorizationHeader)throw new AuthenticationRequired('Sign in required');authorizationHeader=null;throw new Error('Sign-in failed. Check your username and password.');}return response;}
+window.supportDeskApiFetch=apiFetch;
 function setStatusLabel(status){ return String(status || '').toLowerCase().replaceAll(' ','-'); }
 function readSaved(key,fallback){try{return JSON.parse(localStorage.getItem(key)) ?? fallback;}catch{return fallback;}}
 function saveDemo(){localStorage.setItem(storage.tickets,JSON.stringify(tickets));localStorage.setItem(storage.customers,JSON.stringify(customers));localStorage.setItem(storage.faqs,JSON.stringify(faqs));localStorage.setItem(storage.bugs,JSON.stringify(bugs));localStorage.setItem(storage.activities,JSON.stringify(activities));}

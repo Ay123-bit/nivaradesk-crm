@@ -1,6 +1,6 @@
 # SupportDesk CRM
 
-A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief. The project puts the recommended Java, JavaScript, CSS, and PostgreSQL skills into a small, reviewable application.
+A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief. It uses Java with Spring Boot, PostgreSQL, HTML/CSS, JavaScript, and a TypeScript-built FAQ assistant.
 
 ## Features
 
@@ -9,6 +9,7 @@ A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief.
 - Issue tracker with status, assignee, comments, result notes, and chronological activity history
 - Search by issue, customer, or assignee, plus status filtering
 - FAQ knowledge base with add, edit, and delete controls
+- TypeScript FAQ assistant using retrieval-augmented generation: it retrieves up to three matching FAQ records, includes those sources in the response, and can generate a concise grounded answer through OpenAI when configured
 - Bug-fix module with severity, environment, reproduction steps, expected/actual behavior, assignee, fix notes, verification, and activity history
 - Spring Boot REST API backed by PostgreSQL
 - Customer profiles deduplicated by case-insensitive email and linked to tickets
@@ -32,6 +33,8 @@ The Compose password `supportdesk_dev_only` is for local development only. Chang
 
 Compose selects the `dev` Spring profile and leaves API authentication open for local development. Outside that profile, set `APP_USERNAME` and an `APP_PASSWORD` of at least 12 characters; API routes then require HTTP Basic authentication. Put the app behind HTTPS before using credentials outside localhost.
 
+To enable generated RAG answers, set `OPENAI_API_KEY` on the app service. The assistant sends only the customer question and the top matching FAQ entries to the OpenAI chat completions API (`gpt-4o-mini`). Without this key, it returns the best matching FAQ answer and its source, so local retrieval remains usable. The API key is optional and must be supplied as a deployment secret; do not commit it to this repository.
+
 To use an existing local PostgreSQL server instead, set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD`, then run `mvn spring-boot:run` with Java 17+ and Maven installed.
 
 The API endpoints are:
@@ -43,6 +46,7 @@ The API endpoints are:
 - `GET /api/bugs`, `POST /api/bugs`, `PATCH /api/bugs/{id}/assignee`, `PATCH /api/bugs/{id}/status`
 - `POST /api/bugs/{id}/fix`, `POST /api/bugs/{id}/verify`, `GET /api/bugs/{id}/activities`, `POST /api/bugs/{id}/activities`
 - `GET /api/customers?q=...`, `GET /api/customers/{id}`, `PUT /api/customers/{id}`
+- `POST /api/assistant/ask` with `{ "question": "..." }` returns an answer, FAQ citations, and whether the answer was generated
 
 Each issue activity entry stores its type (`Created`, `Status`, `Assignment`, `Comment`, or `Result`), message, issue ID, and timestamp. Use a `Result` entry to document the outcome of completed work for an issue tracking system.
 
@@ -52,7 +56,7 @@ Spring Data JPA creates/updates the `customers`, `tickets`, `ticket_activities`,
 
 ## Scope and access
 
-The project includes issue result logging, FAQ management, and a bug-fix workflow. The bug tracker starts with a verified example for a real API validation bug: an omitted ticket status returned HTTP 500 instead of HTTP 400. It is still a portfolio starter: it has no sign-in or role-based access, so do not put real customer information in it. The public GitHub repository exposes its source and sample data to anyone.
+The project includes issue result logging, FAQ management, a bug-fix workflow, and source-grounded FAQ assistance. The bug tracker starts with a verified example for a real API validation bug: an omitted ticket status returned HTTP 500 instead of HTTP 400. This is a portfolio starter and is not a substitute for a production security review. The public GitHub repository exposes its source and sample data to anyone.
 
 See [docs/issue-results.md](docs/issue-results.md) for the recorded fix and local end-to-end verification results.
 
