@@ -1,4 +1,4 @@
-# SupportDesk CRM
+# NivaraDesk CRM
 
 A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief. It uses Java with Spring Boot, PostgreSQL, HTML/CSS, JavaScript, and a TypeScript-built FAQ assistant.
 
