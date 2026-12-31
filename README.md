@@ -1,6 +1,6 @@
 # NivaraDesk CRM
 
-A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief. It uses Java with Spring Boot, PostgreSQL, HTML/CSS, JavaScript, and a TypeScript-built FAQ assistant.
+A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief. It uses Java with Spring Boot and Thymeleaf, PostgreSQL, HTML/CSS, JavaScript, TypeScript, React, and Vue.
 
 ## Features
 
@@ -10,12 +10,17 @@ A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief.
 - Search by issue, customer, or assignee, plus status filtering
 - FAQ knowledge base with add, edit, and delete controls
 - TypeScript FAQ assistant using retrieval-augmented generation: it retrieves up to three matching FAQ records, includes those sources in the response, and can generate a concise grounded answer through Gemini when configured
+- React agent queue pulse summarizing active and high-priority tickets from the CRM API
+- Vue FAQ shortcuts that load approved articles and send selected questions to the RAG assistant
+- Thymeleaf server-rendered application shell with the NivaraDesk brand supplied by Spring MVC
 - Bug-fix module with severity, environment, reproduction steps, expected/actual behavior, assignee, fix notes, verification, and activity history
 - Spring Boot REST API backed by PostgreSQL
 - Customer profiles deduplicated by case-insensitive email and linked to tickets
 - Production profile protects API endpoints with HTTP Basic authentication, BCrypt password encoding, and an `AGENT` role
 - Browser demo mode with local storage when the Java API is not running
 - Responsive layout for desktop and mobile screens
+
+GitHub's Languages bar counts source file languages. This repository has Java, HTML (including Thymeleaf templates), CSS, JavaScript, TypeScript (including React TSX), and Vue source. Spring Boot, PostgreSQL, React, and Thymeleaf are represented by their source languages rather than separate language-bar entries.
 
 ## Run the full app with Docker
 
@@ -33,7 +38,7 @@ To enable AI answers, add your key to `gemini.env` as `GEMINI_API_KEY=...`. Then
 docker compose up --build
 ```
 
-The build uses the official Maven + Java 17 image, and Compose starts PostgreSQL 17 with a persistent local volume. Open `http://localhost:8080`; Spring serves the frontend and API from the same origin. Stop it with `Ctrl+C`, then `docker compose down` (the database volume is kept).
+The build uses Node to compile the TypeScript, React, and Vue frontend bundle, then the official Maven + Java 17 image. Compose starts PostgreSQL 17 with a persistent local volume. Thymeleaf serves the app shell and Spring serves the API from the same origin. Open `http://localhost:8080`. Stop it with `Ctrl+C`, then `docker compose down` (the database volume is kept).
 
 The Compose password `supportdesk_dev_only` is for local development only. Change it before exposing the service to any network. Never use this demo setup for real customer records.
 

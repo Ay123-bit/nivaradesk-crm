@@ -2,6 +2,7 @@
   "compilerOptions": {
     "target": "ES2022",
     "lib": ["ES2022", "DOM"],
+    "types": [],
     "strict": true,
     "noEmitOnError": true,
     "outFile": "src/main/resources/static/faq-assistant.js"

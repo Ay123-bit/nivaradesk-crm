@@ -1,4 +1,8 @@
-src/main/resources/static/app.js linguist-language=JavaScript linguist-generated=false linguist-detectable=true
-src/main/resources/static/faq-assistant.js linguist-language=JavaScript linguist-generated=false linguist-detectable=true
-src/main/resources/static/styles.css linguist-language=CSS linguist-generated=false linguist-detectable=true
+src/main/resources/static/*.js linguist-language=JavaScript linguist-generated=false linguist-detectable=true
+src/main/resources/static/*.css linguist-language=CSS linguist-generated=false linguist-detectable=true
 src/main/frontend/*.ts linguist-language=TypeScript linguist-generated=false linguist-detectable=true
+src/main/frontend/*.tsx linguist-language=TypeScript linguist-generated=false linguist-detectable=true
+src/main/frontend/*.vue linguist-language=Vue linguist-generated=false linguist-detectable=true
+src/main/frontend/*.css linguist-language=CSS linguist-generated=false linguist-detectable=true
+src/main/resources/templates/*.html linguist-language=HTML linguist-generated=false linguist-detectable=true
+src/main/resources/static/build/** linguist-generated=true
