@@ -12,25 +12,21 @@ A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief.
 - Browser demo mode with local storage when the Java API is not running
 - Responsive layout for desktop and mobile screens
 
-## Run the browser demo
+## Run the full app with Docker
 
-Open `src/main/resources/static/index.html` in a browser. The demo stores tickets in that browser's local storage.
+Requirements: Docker Desktop with Docker Compose.
 
-## Run with Java and PostgreSQL
+From this folder, run:
 
-Requirements: Java 17+, Maven, and PostgreSQL.
+```powershell
+docker compose up --build
+```
 
-1. Create a PostgreSQL database named `supportdesk`.
-2. From this folder, start the application:
+The build uses the official Maven + Java 17 image, and Compose starts PostgreSQL 17 with a persistent local volume. Open `http://localhost:8080`; Spring serves the frontend and API from the same origin. Stop it with `Ctrl+C`, then `docker compose down` (the database volume is kept).
 
-   ```powershell
-   $env:DATABASE_URL = 'jdbc:postgresql://localhost:5432/supportdesk'
-   $env:DATABASE_USERNAME = 'postgres'
-   $env:DATABASE_PASSWORD = 'your-local-password'
-   mvn spring-boot:run
-   ```
+The Compose password `supportdesk_dev_only` is for local development only. Change it before exposing the service to any network. Never use this demo setup for real customer records.
 
-3. Open `http://localhost:8080`. Spring serves the frontend and API from the same origin.
+To use an existing local PostgreSQL server instead, set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD`, then run `mvn spring-boot:run` with Java 17+ and Maven installed.
 
 The API endpoints are:
 
@@ -49,4 +45,4 @@ Spring Data JPA creates/updates the `tickets`, `ticket_activities`, and `faq_art
 
 The project now includes the issue result log and FAQ management flows described in the internship brief. It is still a portfolio starter: it has no sign-in or role-based access, so do not put real customer information in it. The public GitHub repository exposes its source and sample data to anyone.
 
-When the API is unavailable, the browser demo stores sample tickets, FAQ articles, and issue activity in local storage.
+When the API is unavailable, the browser demo stores sample tickets, FAQ articles, and issue activity in local storage. Open `src/main/resources/static/index.html` directly to use that mode.
