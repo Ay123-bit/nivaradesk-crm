@@ -48,4 +48,6 @@ Spring Data JPA creates/updates the `tickets`, `ticket_activities`, `faq_article
 
 The project includes issue result logging, FAQ management, and a bug-fix workflow. The bug tracker starts with a verified example for a real API validation bug: an omitted ticket status returned HTTP 500 instead of HTTP 400. It is still a portfolio starter: it has no sign-in or role-based access, so do not put real customer information in it. The public GitHub repository exposes its source and sample data to anyone.
 
+See [docs/issue-results.md](docs/issue-results.md) for the recorded fix and local end-to-end verification results.
+
 When the API is unavailable, the browser demo stores sample tickets, FAQ articles, and issue activity in local storage. Open `src/main/resources/static/index.html` directly to use that mode.
