@@ -1,4 +1,4 @@
-src/main/resources/static/app.js linguist-generated=false linguist-detectable=true
-src/main/resources/static/faq-assistant.js linguist-generated=false linguist-detectable=true
-src/main/resources/static/styles.css linguist-generated=false linguist-detectable=true
-src/main/frontend/*.ts linguist-generated=false linguist-detectable=true
+src/main/resources/static/app.js linguist-language=JavaScript linguist-generated=false linguist-detectable=true
+src/main/resources/static/faq-assistant.js linguist-language=JavaScript linguist-generated=false linguist-detectable=true
+src/main/resources/static/styles.css linguist-language=CSS linguist-generated=false linguist-detectable=true
+src/main/frontend/*.ts linguist-language=TypeScript linguist-generated=false linguist-detectable=true
