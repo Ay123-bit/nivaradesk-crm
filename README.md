@@ -5,11 +5,14 @@ A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief.
 ## Features
 
 - Contact-centre ticket intake with customer and priority fields
+- Customer directory with deduplicated email profiles, company/contact details, lifecycle status, and internal notes
 - Issue tracker with status, assignee, comments, result notes, and chronological activity history
 - Search by issue, customer, or assignee, plus status filtering
 - FAQ knowledge base with add, edit, and delete controls
 - Bug-fix module with severity, environment, reproduction steps, expected/actual behavior, assignee, fix notes, verification, and activity history
 - Spring Boot REST API backed by PostgreSQL
+- Customer profiles deduplicated by case-insensitive email and linked to tickets
+- Production profile protects API endpoints with HTTP Basic authentication, BCrypt password encoding, and an `AGENT` role
 - Browser demo mode with local storage when the Java API is not running
 - Responsive layout for desktop and mobile screens
 
@@ -27,6 +30,8 @@ The build uses the official Maven + Java 17 image, and Compose starts PostgreSQL
 
 The Compose password `supportdesk_dev_only` is for local development only. Change it before exposing the service to any network. Never use this demo setup for real customer records.
 
+Compose selects the `dev` Spring profile and leaves API authentication open for local development. Outside that profile, set `APP_USERNAME` and an `APP_PASSWORD` of at least 12 characters; API routes then require HTTP Basic authentication. Put the app behind HTTPS before using credentials outside localhost.
+
 To use an existing local PostgreSQL server instead, set `DATABASE_URL`, `DATABASE_USERNAME`, and `DATABASE_PASSWORD`, then run `mvn spring-boot:run` with Java 17+ and Maven installed.
 
 The API endpoints are:
@@ -37,12 +42,13 @@ The API endpoints are:
 - `GET /api/faqs`, `POST /api/faqs`, `PUT /api/faqs/{id}`, `DELETE /api/faqs/{id}`
 - `GET /api/bugs`, `POST /api/bugs`, `PATCH /api/bugs/{id}/assignee`, `PATCH /api/bugs/{id}/status`
 - `POST /api/bugs/{id}/fix`, `POST /api/bugs/{id}/verify`, `GET /api/bugs/{id}/activities`, `POST /api/bugs/{id}/activities`
+- `GET /api/customers?q=...`, `GET /api/customers/{id}`, `PUT /api/customers/{id}`
 
 Each issue activity entry stores its type (`Created`, `Status`, `Assignment`, `Comment`, or `Result`), message, issue ID, and timestamp. Use a `Result` entry to document the outcome of completed work for an issue tracking system.
 
 ## Database shape
 
-Spring Data JPA creates/updates the `tickets`, `ticket_activities`, `faq_articles`, `bug_reports`, and `bug_activities` tables on startup. A few starter FAQ articles and one verified example bug report are inserted when those tables are empty. Ticket records have customer, assignee, category, priority, status, and description fields; activity records keep issue logs; bug reports capture reproduction and fix verification; FAQ articles are stored in PostgreSQL and can be managed from the dashboard.
+Spring Data JPA creates/updates the `customers`, `tickets`, `ticket_activities`, `faq_articles`, `bug_reports`, and `bug_activities` tables on startup. Tickets resolve customers by case-insensitive email, so repeated contacts share one profile. Existing ticket rows are linked to customer profiles on startup. Customer profiles hold company/contact details, lifecycle status, and internal notes. Starter FAQ articles and one verified example bug report are inserted when those tables are empty.
 
 ## Scope and access
 

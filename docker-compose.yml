@@ -18,6 +18,7 @@ services:
   app:
     build: .
     environment:
+      SPRING_PROFILES_ACTIVE: dev
       DATABASE_URL: jdbc:postgresql://db:5432/supportdesk
       DATABASE_USERNAME: supportdesk
       DATABASE_PASSWORD: supportdesk_dev_only

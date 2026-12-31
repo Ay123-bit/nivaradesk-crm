@@ -8,12 +8,21 @@ public class StarterData implements CommandLineRunner {
     private final FaqRepository faqs;
     private final BugReportRepository bugs;
     private final BugActivityRepository bugActivities;
-    public StarterData(FaqRepository faqs, BugReportRepository bugs, BugActivityRepository bugActivities) {
-        this.faqs = faqs; this.bugs = bugs; this.bugActivities = bugActivities;
+    private final TicketRepository tickets;
+    private final CustomerRepository customers;
+    public StarterData(FaqRepository faqs, BugReportRepository bugs, BugActivityRepository bugActivities, TicketRepository tickets, CustomerRepository customers) {
+        this.faqs = faqs; this.bugs = bugs; this.bugActivities = bugActivities; this.tickets = tickets; this.customers = customers;
     }
 
     @Override
     public void run(String... args) {
+        for (Ticket ticket : tickets.findAll()) {
+            if (ticket.customerId == null) {
+                Customer customer = customers.findByEmailIgnoreCase(ticket.email).orElseGet(() -> customers.save(new Customer(ticket.customer, ticket.email.toLowerCase(), null, null)));
+                ticket.customerId = customer.id;
+                tickets.save(ticket);
+            }
+        }
         if (faqs.count() == 0) {
             faqs.save(new FaqArticle("How do I reset my password?", "Choose Forgot password on the sign-in page and follow the secure link sent to your registered email.", 1));
             faqs.save(new FaqArticle("Where can I download an invoice?", "Open Billing → Payment history, select a transaction, then choose Download invoice.", 2));

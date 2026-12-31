@@ -1,6 +1,11 @@
 package in.supportdesk.crm;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
@@ -13,8 +18,9 @@ public class SupportController {
     private final TicketRepository tickets;
     private final TicketActivityRepository activities;
     private final FaqRepository faqs;
-    public SupportController(TicketRepository tickets, TicketActivityRepository activities, FaqRepository faqs) {
-        this.tickets = tickets; this.activities = activities; this.faqs = faqs;
+    private final CustomerRepository customers;
+    public SupportController(TicketRepository tickets, TicketActivityRepository activities, FaqRepository faqs, CustomerRepository customers) {
+        this.tickets = tickets; this.activities = activities; this.faqs = faqs; this.customers = customers;
     }
 
     @GetMapping("/tickets")
@@ -27,10 +33,24 @@ public class SupportController {
 
     @PostMapping("/tickets")
     @ResponseStatus(HttpStatus.CREATED)
-    public Ticket createTicket(@RequestBody TicketRequest request) {
-        if (request.customer() == null || request.customer().isBlank() || request.email() == null || !request.email().contains("@") || request.subject() == null || request.subject().isBlank())
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Customer, valid email, and subject are required.");
-        Ticket ticket = tickets.save(new Ticket(request.customer().trim(), request.email().trim(), request.subject().trim(),
+    @Transactional
+    public Ticket createTicket(@Valid @RequestBody TicketRequest request) {
+        if (request.category() != null && !List.of("General", "Billing", "Account", "Technical").contains(request.category()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported ticket category.");
+        if (request.priority() != null && !List.of("Low", "Normal", "High").contains(request.priority()))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported ticket priority.");
+        String email = request.email().trim().toLowerCase();
+        var existingCustomer = customers.findByEmailIgnoreCase(email);
+        Customer customer;
+        if (existingCustomer.isPresent()) {
+            customer = existingCustomer.get();
+            customer.name = request.customer().trim();
+            if (request.phone() != null && !request.phone().isBlank()) customer.phone = request.phone().trim();
+            if (request.company() != null && !request.company().isBlank()) customer.company = request.company().trim();
+            customer.updatedAt = java.time.LocalDateTime.now();
+            customer = customers.save(customer);
+        } else customer = customers.save(new Customer(request.customer().trim(), email, request.phone(), request.company()));
+        Ticket ticket = tickets.save(new Ticket(customer.id, customer.name, customer.email, request.subject().trim(),
             request.description() == null ? "" : request.description().trim(),
             request.category() == null ? "General" : request.category(),
             request.priority() == null ? "Normal" : request.priority()));
@@ -39,6 +59,7 @@ public class SupportController {
     }
 
     @PatchMapping("/tickets/{id}/status")
+    @Transactional
     public Ticket updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body) {
         String next = body.get("status");
         if (next == null || !List.of("Open", "In progress", "Resolved").contains(next)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Status must be Open, In progress, or Resolved.");
@@ -50,6 +71,7 @@ public class SupportController {
     }
 
     @PatchMapping("/tickets/{id}/assignee")
+    @Transactional
     public Ticket assignTicket(@PathVariable Long id, @RequestBody Map<String, String> body) {
         Ticket ticket = tickets.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         String assignee = body.getOrDefault("assignee", "").trim();
@@ -68,6 +90,7 @@ public class SupportController {
 
     @PostMapping("/tickets/{id}/activities")
     @ResponseStatus(HttpStatus.CREATED)
+    @Transactional
     public TicketActivity addActivity(@PathVariable Long id, @RequestBody ActivityRequest request) {
         if (!tickets.existsById(id)) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
         if (request.message() == null || request.message().isBlank() || request.message().length() > 3000)
@@ -108,7 +131,12 @@ public class SupportController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "FAQ question or answer is too long.");
     }
 
-    public record TicketRequest(String customer, String email, String subject, String description, String category, String priority) {}
+    public record TicketRequest(@NotBlank @Size(max = 160) String customer,
+                                @NotBlank @Email @Size(max = 254) String email,
+                                @NotBlank @Size(max = 240) String subject,
+                                @Size(max = 3000) String description,
+                                String category, String priority,
+                                @Size(max = 40) String phone, @Size(max = 160) String company) {}
     public record ActivityRequest(String kind, String message) {}
     public record FaqRequest(String question, String answer, Integer sortOrder) {}
 }

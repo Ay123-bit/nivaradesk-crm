@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 @Table(name = "tickets")
 public class Ticket {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY) public Long id;
+    public Long customerId;
     @Column(nullable = false) public String customer;
     @Column(nullable = false) public String email;
     @Column(nullable = false) public String subject;
@@ -18,7 +19,8 @@ public class Ticket {
     @Column(nullable = false) public LocalDateTime createdAt;
 
     protected Ticket() {}
-    public Ticket(String customer, String email, String subject, String description, String category, String priority) {
+    public Ticket(Long customerId, String customer, String email, String subject, String description, String category, String priority) {
+        this.customerId = customerId;
         this.customer = customer; this.email = email; this.subject = subject; this.description = description;
         this.category = category; this.priority = priority; this.status = "Open"; this.createdAt = LocalDateTime.now();
     }
