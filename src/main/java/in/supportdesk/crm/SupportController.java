@@ -41,7 +41,7 @@ public class SupportController {
     @PatchMapping("/tickets/{id}/status")
     public Ticket updateStatus(@PathVariable Long id, @RequestBody Map<String, String> body) {
         String next = body.get("status");
-        if (!List.of("Open", "In progress", "Resolved").contains(next)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Unsupported status.");
+        if (next == null || !List.of("Open", "In progress", "Resolved").contains(next)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Status must be Open, In progress, or Resolved.");
         Ticket ticket = tickets.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         ticket.status = next;
         Ticket saved = tickets.save(ticket);
