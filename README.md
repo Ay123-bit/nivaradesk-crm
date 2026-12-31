@@ -21,7 +21,13 @@ A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief.
 
 Requirements: Docker Desktop with Docker Compose.
 
-From this folder, run:
+First create your local key file from the blank template. Keep `gemini.env` private; it is ignored by Git.
+
+```powershell
+Copy-Item gemini.env.example gemini.env
+```
+
+To enable AI answers, add your key to `gemini.env` as `GEMINI_API_KEY=...`. Then, from this folder, run:
 
 ```powershell
 docker compose up --build
