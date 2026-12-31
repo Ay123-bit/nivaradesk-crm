@@ -20,7 +20,7 @@ A contact-centre CRM and FAQ portal inspired by the TechMatrix internship brief.
 - Browser demo mode with local storage when the Java API is not running
 - Responsive layout for desktop and mobile screens
 
-GitHub's Languages bar counts source file languages. This repository has Java, HTML (including Thymeleaf templates), CSS, JavaScript, TypeScript (including React TSX), and Vue source. Spring Boot, PostgreSQL, React, and Thymeleaf are represented by their source languages rather than separate language-bar entries.
+GitHub's Languages bar counts source file languages. This repository has Java, HTML (including Thymeleaf templates), CSS, JavaScript, TypeScript (including React TSX), Vue, and SQL migration source for PostgreSQL. Spring Boot, PostgreSQL, React, and Thymeleaf are represented by their source languages rather than separate language-bar entries.
 
 ## Run the full app with Docker
 
@@ -38,7 +38,7 @@ To enable AI answers, add your key to `gemini.env` as `GEMINI_API_KEY=...`. Then
 docker compose up --build
 ```
 
-The build uses Node to compile the TypeScript, React, and Vue frontend bundle, then the official Maven + Java 17 image. Compose starts PostgreSQL 17 with a persistent local volume. Thymeleaf serves the app shell and Spring serves the API from the same origin. Open `http://localhost:8080`. Stop it with `Ctrl+C`, then `docker compose down` (the database volume is kept).
+The build uses Node to compile the TypeScript, React, and Vue frontend bundle, then the official Maven + Java 17 image. Compose starts PostgreSQL 17 with a persistent local volume. Flyway applies versioned PostgreSQL schema migrations; Hibernate validates the resulting schema. Thymeleaf serves the app shell and Spring serves the API from the same origin. Open `http://localhost:8080`. Stop it with `Ctrl+C`, then `docker compose down` (the database volume is kept).
 
 The Compose password `supportdesk_dev_only` is for local development only. Change it before exposing the service to any network. Never use this demo setup for real customer records.
 

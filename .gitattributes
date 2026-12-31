@@ -4,5 +4,6 @@ src/main/frontend/*.ts linguist-language=TypeScript linguist-generated=false lin
 src/main/frontend/*.tsx linguist-language=TypeScript linguist-generated=false linguist-detectable=true
 src/main/frontend/*.vue linguist-language=Vue linguist-generated=false linguist-detectable=true
 src/main/frontend/*.css linguist-language=CSS linguist-generated=false linguist-detectable=true
+src/main/resources/db/migration/*.sql linguist-language=SQL linguist-generated=false linguist-detectable=true
 src/main/resources/templates/*.html linguist-language=HTML linguist-generated=false linguist-detectable=true
 src/main/resources/static/build/** linguist-generated=true
